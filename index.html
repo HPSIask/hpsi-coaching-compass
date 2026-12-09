@@ -1,0 +1,923 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Coaching Compass</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;1,700;1,900&family=Barlow+Semi+Condensed:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  /* Design plan: HPSI look. Black on white, 12 degree skewed bars, Barlow Condensed italic caps for display, Barlow Semi Condensed for text. One column, mobile first. */
+  :root {
+    --bg: #ffffff; --fg: #000000; --mute: #666666;
+    --line: rgba(0, 0, 0, 0.16); --line2: rgba(0, 0, 0, 0.38); --soft: rgba(0, 0, 0, 0.05);
+    --head: 'Barlow Condensed', 'Arial Narrow', 'Helvetica Neue', Arial, sans-serif;
+    --body: 'Barlow Semi Condensed', 'Arial Narrow', Arial, sans-serif;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #000000; --fg: #ffffff; --mute: #9a9a9a;
+      --line: rgba(255, 255, 255, 0.2); --line2: rgba(255, 255, 255, 0.45); --soft: rgba(255, 255, 255, 0.07);
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #000000; --fg: #ffffff; --mute: #9a9a9a;
+    --line: rgba(255, 255, 255, 0.2); --line2: rgba(255, 255, 255, 0.45); --soft: rgba(255, 255, 255, 0.07);
+    color-scheme: dark;
+  }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--fg);
+    font-family: var(--body); font-size: 18px; line-height: 1.45;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+    padding-block: 20px 56px;
+  }
+  .wrap { max-width: 720px; margin: 0 auto; }
+  h1, h2, h3 { font-family: var(--head); font-style: italic; font-weight: 900; text-transform: uppercase; line-height: 1; margin: 0; text-wrap: balance; letter-spacing: 0.01em; }
+  h1 { font-size: clamp(52px, 14vw, 84px); }
+  h2 { font-size: clamp(32px, 8vw, 44px); }
+  h3 { font-size: 24px; }
+  p { margin: 0; }
+  .eyebrow { font-family: var(--head); font-weight: 700; text-transform: uppercase; letter-spacing: 0.14em; font-size: 14px; color: var(--mute); }
+  .lead { font-size: 20px; max-width: 34em; }
+  .mute { color: var(--mute); }
+  .stack { display: flex; flex-direction: column; gap: 24px; }
+  .stack-xs { display: flex; flex-direction: column; gap: 4px; }
+
+  .hero { position: relative; overflow: hidden; padding: 28px 0 8px; display: flex; flex-direction: column; gap: 24px; }
+  blockquote { margin: 0; padding: 0; }
+  blockquote p { font-family: var(--head); font-style: italic; font-weight: 700; font-size: clamp(26px, 6.4vw, 34px); line-height: 1.1; text-wrap: balance; }
+  blockquote cite { display: block; margin-top: 8px; font-style: normal; font-family: var(--head); font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; font-size: 14px; color: var(--mute); }
+
+  .ablauf { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; border-top: 1px solid var(--line2); }
+  .ablauf li { display: flex; gap: 14px; align-items: baseline; padding: 12px 0; border-bottom: 1px solid var(--line); }
+  .ablauf b { font-family: var(--head); font-style: italic; font-weight: 900; text-transform: uppercase; font-size: 20px; min-width: 110px; }
+  .ablauf span { color: var(--mute); }
+
+  label.field { display: flex; flex-direction: column; gap: 8px; font-weight: 600; }
+  label.field small { font-weight: 400; color: var(--mute); font-size: 16px; }
+  input[type=text], textarea {
+    font: inherit; color: var(--fg); background: var(--bg);
+    border: 1.5px solid var(--line2); border-radius: 0; padding: 12px 14px; width: 100%;
+  }
+  textarea { min-height: 112px; resize: vertical; line-height: 1.4; }
+  input[type=text]::placeholder, textarea::placeholder { color: var(--mute); opacity: 0.8; }
+  input:focus-visible, textarea:focus-visible, button:focus-visible, summary:focus-visible { outline: 3px solid var(--fg); outline-offset: 2px; }
+  input:focus-visible, textarea:focus-visible { border-color: var(--fg); }
+
+  .nav { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+  .btn {
+    appearance: none; border: 2px solid var(--fg); background: var(--fg); color: var(--bg); cursor: pointer;
+    font-family: var(--head); font-style: italic; font-weight: 900; text-transform: uppercase; letter-spacing: 0.04em; font-size: 20px;
+    padding: 12px 28px; min-height: 48px; transform: skewX(-12deg);
+  }
+  .btn > span { display: block; transform: skewX(12deg); }
+  .btn.ghost { background: transparent; color: var(--fg); }
+  .btn:disabled { opacity: 0.3; cursor: not-allowed; }
+  .btn:not(:disabled):hover { opacity: 0.86; }
+
+  .progress { display: flex; align-items: center; gap: 0; margin-bottom: 26px; }
+  .pstep { display: flex; flex-direction: column; align-items: center; gap: 6px; flex: 0 0 auto; width: 64px; }
+  .pstep .dot { width: 34px; height: 10px; border: 2px solid var(--fg); background: transparent; transform: skewX(-12deg); }
+  .pstep.done .dot { background: var(--fg); }
+  .pstep.now .dot { background: var(--fg); height: 16px; }
+  .pstep em { font-style: normal; font-family: var(--head); font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; font-size: 12px; color: var(--mute); }
+  .pstep.now em { color: var(--fg); }
+  .pline { flex: 1 1 0; height: 2px; background: var(--line2); margin-bottom: 20px; }
+
+  .counter { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  .dots { display: flex; gap: 8px; }
+  .dots i { width: 22px; height: 12px; border: 2px solid var(--fg); transform: skewX(-12deg); }
+  .dots i.on { background: var(--fg); }
+  .dots i.opt { border-style: dashed; border-color: var(--line2); }
+  .dots i.opt.on { border-style: solid; border-color: var(--fg); }
+  .count-text { font-weight: 600; }
+  .msg { min-height: 1.45em; font-size: 16px; color: var(--mute); }
+  .chips { display: flex; flex-wrap: wrap; gap: 10px; }
+  .chip {
+    appearance: none; background: transparent; color: var(--fg); cursor: pointer;
+    border: 1.5px solid var(--line2); border-radius: 0; padding: 8px 18px; min-height: 44px;
+    font: inherit; font-weight: 500; font-size: 18px;
+  }
+  .chip:hover { border-color: var(--fg); }
+  .chip[aria-pressed="true"] { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+  .chip.locked { opacity: 0.32; cursor: not-allowed; }
+  .chip.locked:hover { border-color: var(--line2); }
+
+  .core-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+  .core-opt {
+    appearance: none; text-align: left; cursor: pointer; background: transparent; color: var(--fg);
+    border: 2px solid var(--line2); padding: 16px; min-height: 76px; display: flex; flex-direction: column; gap: 6px; font: inherit;
+  }
+  .core-opt strong { font-family: var(--head); font-style: italic; font-weight: 900; text-transform: uppercase; font-size: 26px; line-height: 1; }
+  .core-opt span { font-size: 16px; color: var(--mute); }
+  .core-opt[aria-pressed="true"] { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+  .core-opt[aria-pressed="true"] span { color: var(--bg); opacity: 0.8; }
+
+  .pills { display: flex; flex-wrap: wrap; gap: 8px; }
+  .pill { border: 1.5px solid var(--fg); border-radius: 0; padding: 3px 14px; font-weight: 600; font-size: 16px; }
+  .pill.core { background: var(--fg); color: var(--bg); }
+  .valrow { display: flex; flex-wrap: wrap; gap: 8px; }
+  .valrow .pill { font-size: 16px; padding: 6px 14px; }
+
+  .frows { display: flex; flex-direction: column; }
+  .frow { border-top: 1px solid var(--line2); padding: 16px 0; display: flex; flex-direction: column; gap: 12px; }
+  .frow h3 { font-size: 22px; }
+  .rates { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; }
+  .sl { display: flex; align-items: center; gap: 16px; }
+  .range { -webkit-appearance: none; appearance: none; flex: 1; min-width: 0; height: 52px; background: transparent; margin: 0; touch-action: pan-y; cursor: pointer; }
+  .range::-webkit-slider-runnable-track { height: 8px; background: linear-gradient(to right, var(--fg) var(--p, 0%), var(--line2) var(--p, 0%)); }
+  .range::-moz-range-track { height: 8px; background: linear-gradient(to right, var(--fg) var(--p, 0%), var(--line2) var(--p, 0%)); }
+  .range::-webkit-slider-thumb { -webkit-appearance: none; width: 28px; height: 46px; background: var(--fg); border: 3px solid var(--fg); border-radius: 0; margin-top: -19px; transform: skewX(-12deg); }
+  .range::-moz-range-thumb { width: 22px; height: 40px; background: var(--fg); border: 3px solid var(--fg); border-radius: 0; }
+  .range.unset::-webkit-slider-thumb { background: var(--bg); }
+  .range.unset::-moz-range-thumb { background: var(--bg); }
+  .range.off { opacity: 0.35; }
+  .val { font-family: var(--head); font-style: italic; font-weight: 900; font-size: 36px; min-width: 2.2ch; text-align: right; line-height: 1; }
+  .skip { appearance: none; background: none; border: 0; color: var(--mute); font: inherit; font-size: 16px; text-decoration: underline; cursor: pointer; min-height: 44px; padding: 0 4px; }
+  .skip.on { color: var(--fg); font-weight: 600; }
+  .ends { font-size: 15px; color: var(--mute); }
+
+  .compass { width: 100%; max-width: 560px; margin: 0 auto; display: block; height: auto; }
+  .compass .gring { fill: none; stroke: var(--line); stroke-width: 1; }
+  .compass .rim { fill: none; stroke: var(--fg); stroke-width: 2; }
+  .compass .tick { stroke: var(--fg); stroke-width: 1; opacity: 0.55; }
+  .compass .tick.big { stroke-width: 2; opacity: 1; }
+  .compass .wedge { fill: var(--fg); fill-opacity: 0.12; stroke: var(--fg); stroke-width: 2; }
+  .compass .wedge.top { fill-opacity: 0.34; stroke-width: 3; }
+  .compass .wedge.off { fill: none; stroke: var(--line2); stroke-width: 1.5; stroke-dasharray: 4 5; }
+  .compass .flabel { fill: var(--fg); font-family: var(--head); font-weight: 700; font-size: 28px; }
+  .compass .flabel.top { font-weight: 900; font-style: italic; }
+  .compass .flabel.off { fill: var(--mute); }
+  .compass .needle { stroke: var(--fg); stroke-width: 4; }
+  .compass .needle-head { fill: var(--fg); }
+  .compass .core-shape { fill: var(--fg); }
+  .compass .core-text { fill: var(--bg); font-family: var(--head); font-style: italic; font-weight: 900; text-anchor: middle; dominant-baseline: central; }
+  .compass .core-label { fill: var(--bg); font-family: var(--head); font-weight: 700; font-size: 12px; letter-spacing: 0.18em; text-anchor: middle; opacity: 0.8; }
+  .compass .hub-val { fill: var(--bg); font-family: var(--head); font-weight: 600; text-anchor: middle; dominant-baseline: central; }
+  .compass .hub-rule { stroke: var(--bg); stroke-width: 1; opacity: 0.5; }
+  .needle-text { font-size: 19px; max-width: 34em; }
+
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 16px; }
+  .vcard { border: 1.5px solid var(--line2); padding: 18px; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+  .vcard.core { background: var(--fg); color: var(--bg); border-color: var(--fg); grid-column: 1 / -1; }
+  .vcard .tag { font-family: var(--head); font-weight: 700; text-transform: uppercase; letter-spacing: 0.14em; font-size: 12px; color: var(--mute); }
+  .vcard.core .tag { color: var(--bg); opacity: 0.7; }
+  .vcard dl { margin: 0; display: grid; gap: 10px; }
+  .vcard dt { font-family: var(--head); font-weight: 700; text-transform: uppercase; letter-spacing: 0.12em; font-size: 13px; color: var(--mute); }
+  .vcard.core dt { color: var(--bg); opacity: 0.7; }
+  .vcard dd { margin: 2px 0 0; }
+  .vcard.core .core-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px 24px; }
+
+  .panel { border-top: 2px solid var(--fg); padding-top: 16px; display: flex; flex-direction: column; gap: 12px; }
+  .status { font-size: 16px; color: var(--mute); min-height: 1.4em; }
+  .hint { font-size: 16px; color: var(--mute); }
+  details.fold { border-top: 1px solid var(--line2); padding-top: 4px; }
+  details.fold > summary { cursor: pointer; font-family: var(--head); font-style: italic; font-weight: 900; text-transform: uppercase; font-size: 22px; min-height: 52px; display: flex; align-items: center; }
+  details.fold[open] > summary { margin-bottom: 12px; }
+  .dlnav .btn { flex: 1 1 220px; text-align: center; }
+  .toplogo { display: block; margin-bottom: 18px; }
+  .toplogo img { height: 26px; width: auto; display: block; }
+  .herologo img { height: 52px; width: auto; display: block; }
+  .lg-d { display: none !important; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .lg-l { display: none !important; } :root:not([data-theme="light"]) .lg-d { display: block !important; } }
+  :root[data-theme="dark"] .lg-l { display: none !important; }
+  :root[data-theme="dark"] .lg-d { display: block !important; }
+
+  /* Poster in A4, always black on white like paper */
+  .sheet { container-type: inline-size; width: 100%; max-width: 640px; margin: 0 auto; }
+  .poster {
+    --bg: #ffffff; --fg: #000000; --mute: #666666; --line: rgba(0, 0, 0, 0.16); --line2: rgba(0, 0, 0, 0.38);
+    background: #ffffff; color: #000000; aspect-ratio: 210 / 297; padding: 5cqw; border: 1px solid var(--line2);
+    display: flex; flex-direction: column; justify-content: space-between; gap: 2cqw;
+  }
+  .poster p { margin: 0; }
+  .poster .plogo { display: block; width: 14cqw; height: auto; margin-bottom: 0.8cqw; }
+  .phd { display: flex; flex-direction: column; gap: 0.8cqw; }
+  .peyebrow { font-family: var(--head); font-weight: 700; text-transform: uppercase; letter-spacing: 0.14em; font-size: 2.1cqw; color: var(--mute); }
+  .poster .ptitle { font-size: 7cqw; white-space: nowrap; }
+  .prow { display: flex; justify-content: space-between; align-items: baseline; gap: 3cqw; }
+  .pname { font-family: var(--head); font-style: italic; font-weight: 700; font-size: 3cqw; }
+  .poster .compass { overflow: visible; width: 78%; max-width: none; margin: 0 auto; }
+  .psum { font-family: var(--head); font-style: italic; font-weight: 700; font-size: 2.9cqw; line-height: 1.15; text-wrap: balance; }
+  .pgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 2.2cqw 4cqw; }
+  .pcell { border-top: 0.3cqw solid var(--fg); padding-top: 1.1cqw; display: flex; flex-direction: column; gap: 0.7cqw; min-width: 0; }
+  .pcell strong { font-family: var(--head); font-style: italic; font-weight: 900; text-transform: uppercase; font-size: 2.2cqw; line-height: 1; }
+  .pcell p { font-size: 2.1cqw; line-height: 1.22; }
+  .pfoot { display: grid; grid-template-columns: 1.1fr 1fr; gap: 4cqw; border-top: 0.5cqw solid var(--fg); padding-top: 2cqw; }
+  .pfoot-k { font-family: var(--head); font-weight: 700; text-transform: uppercase; letter-spacing: 0.14em; font-size: 1.9cqw; color: var(--mute); }
+  .pfoot-t { font-size: 2.2cqw; line-height: 1.25; margin-top: 0.4cqw !important; margin-bottom: 1.4cqw; }
+  .pq p { font-family: var(--head); font-style: italic; font-weight: 700; font-size: 2.6cqw; line-height: 1.1; }
+  .pq cite { display: block; margin-top: 1cqw; font-style: normal; font-family: var(--head); font-weight: 600; text-transform: uppercase; letter-spacing: 0.12em; font-size: 1.8cqw; color: var(--mute); }
+
+  @media (max-width: 640px) {
+    .nav:has(#next) { position: sticky; bottom: 0; z-index: 5; background: var(--bg); padding: 12px 0 calc(12px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); flex-wrap: nowrap; margin-top: 8px; }
+    .nav:has(#next) .btn { flex: 1 1 0; padding: 12px 8px; font-size: 18px; }
+    .nav:has(#next) .btn.ghost { flex: 0 0 auto; padding: 12px 18px; }
+    .dlnav .btn { flex-basis: 100%; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .step-in { animation: rise 0.28s ease-out both; }
+    @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  }
+  @media (max-width: 420px) {
+    body { font-size: 17px; }
+    .pstep { width: 56px; }
+    .btn { padding: 12px 22px; }
+    .ablauf b { min-width: 96px; }
+  }
+  .meaning { display: flex; flex-direction: column; gap: 16px; border-top: 2px solid var(--fg); padding-top: 16px; }
+  .meaning > h2 { font-size: clamp(28px, 7vw, 38px); }
+</style>
+</head>
+<body>
+<main class="wrap" id="app"></main>
+<script>window.__HPSI_STANDALONE = true;</script>
+<script>
+(function () {
+  // ---- Content: [value, meaning, strength, pitfall, question] ----
+  var V = [
+    ["Trust", "You give players responsibility before everything is proven.", "Players dare to admit mistakes openly.", "Trust without feedback can turn into looking away.", "Which player can I trust with more than he or she has shown so far?"],
+    ["Respect", "You take every player seriously, whatever their role, talent or playing time.", "Players can disagree with you honestly.", "Respect can turn into caution when uncomfortable topics stay untouched.", "Which conversation am I avoiding, although respect asks for it?"],
+    ["Honesty", "You say what is true, even when it is uncomfortable.", "Your word counts, because nobody has to read between the lines.", "Honesty without tact hits players instead of helping them.", "What have I not told a player yet that he or she should hear from me?"],
+    ["Care", "You see the person behind the player and ask how they are.", "Players feel safe and give more of themselves.", "Caring too much can make you soften decisions that players need.", "Which player needs a real conversation from me, not about football?"],
+    ["Performance", "You want the best to become possible, for you and for your players.", "You set standards and pull others with you.", "When only the result counts, the person behind the player stays invisible.", "How do I recognise development, even when the result is not there yet?"],
+    ["Standards", "You define what good looks like and hold everyone to it.", "Players know exactly what is expected, every day.", "Standards without explanation feel like control.", "Which standard have I never explained to my players?"],
+    ["Accountability", "You stand behind your decisions, and you expect the same from players.", "Players and staff know they can rely on you.", "Whoever holds everyone accountable can forget to give support first.", "Where do I ask for accountability before I have given clarity?"],
+    ["Ownership", "You expect players to carry their own part.", "Players grow beyond themselves, because you trust them.", "Ownership without a frame leaves players alone.", "Who needs more guidance from me right now?"],
+    ["Openness", "You let other views reach you, from players, staff and parents.", "Ideas appear, because people feel heard.", "Too much openness can delay decisions.", "Which decision is waiting while I still collect opinions?"],
+    ["Courage", "You go first, even when the outcome is open.", "You move things that others only talk about.", "Courage without the team behind you leaves players behind.", "Where did I hesitate recently out of comfort?"],
+    ["Discipline", "You hold on to what matters, even when it gets tough.", "Standards stay stable, also under pressure.", "Discipline becomes rigid when nobody asks if the way still fits.", "Which routine in my training should I question?"],
+    ["Competitiveness", "You want to win and you make players want it too.", "Your team fights until the end.", "Winning at all costs can damage trust and development.", "When did the wish to win last cost me something with a player?"],
+    ["Intensity", "You bring energy and tempo to every session.", "Training feels alive and players raise their level.", "High intensity can leave no space for players who need calm.", "Who needs less tempo from me right now?"],
+    ["Passion", "You burn for the game, and it is contagious.", "People follow your energy.", "Passion can run over players who are wired differently.", "Who around me needs a different energy from me?"],
+    ["Curiosity", "You ask one more question before you decide.", "You see connections that others miss.", "Curiosity scatters when too many things start at once.", "What will I leave alone this week to go deeper into what matters?"],
+    ["Learning mindset", "You stay a student of your craft.", "You set an example when things change.", "Constant learning can keep decisions open for too long.", "What did I learn recently from someone with less experience than me?"],
+    ["Growth", "You see in every player what can still become.", "Talents blossom around you.", "Whoever always sees potential can overlook what is already good today.", "Whom am I developing on purpose, and whom have I lost sight of?"],
+    ["Belief in players", "You believe in players before they believe in themselves.", "Players try things they would not try alone.", "Belief without honest feedback becomes empty praise.", "Which player have I stopped believing in, and why?"],
+    ["Patience", "You give development the time it needs.", "Players do not have to prove themselves before they can grow.", "Patience can become postponing when a decision is overdue.", "Where do I give time, although I should decide?"],
+    ["Team spirit", "For you, the group wins first.", "You build a bond that carries the team through hard phases.", "Harmony can hide conflicts that need to be solved.", "Which conflict in my team needs an open talk?"],
+    ["Fairness", "You measure everyone with the same yardstick.", "Your team feels that decisions are understandable.", "The same measure for all can miss individual situations.", "Where do I treat two players the same, although their situation is different?"],
+    ["Clarity", "You make sure everyone knows where they stand.", "Roles, expectations and decisions are clear.", "Clarity without explanation sounds like an order from above.", "Where is it still unclear who decides what, or who plays which role?"],
+    ["Transparency", "You make decisions and their reasons visible.", "Players understand instead of only following.", "Showing everything can also unsettle players.", "What do I no longer explain, because it feels obvious to me?"],
+    ["Appreciation", "You show people that their contribution counts.", "Motivation grows without big pressure.", "Praise that is not specific loses its power quickly.", "Whom will I tell this week, specifically, what he or she does really well?"],
+    ["Reliability", "You do what you say.", "Players can plan and do not have to guess.", "Whoever promises everything pays later with quality or nerves.", "Which promise do I only keep if I cancel another one?"],
+    ["Consistency", "You follow through on what you decided.", "Players experience commitment.", "Consistency can cement mistakes when nobody adjusts.", "Which of my decisions deserves a second look?"],
+    ["Authenticity", "You coach as the person you are.", "Players believe what you say.", "Staying true to yourself can mean adapting too little to players.", "In which situation should I adapt my style to a player?"],
+    ["Humility", "You know that others can do many things better than you.", "You bring the right people to the table.", "Too much restraint leaves players without orientation.", "Where does my team expect a clear call from me?"],
+    ["Calmness", "You stay calm when it gets loud.", "Your team orients itself on your calm.", "Calm can look like indifference when you do not explain it.", "Who needs to see more emotion from me right now?"],
+    ["Resilience", "You catch setbacks and keep going.", "Your team stays able to act in hard phases.", "Whoever just keeps going sometimes overlooks their own exhaustion.", "What helped me after the last setback, and how do I share it?"],
+    ["Empathy", "You feel how players are doing before they say it.", "You see early where something tips.", "Whoever carries every mood runs out of energy.", "How do I make sure I keep my own energy?"],
+    ["Joy of play", "You keep the joy of sport and of the game alive.", "You bring energy into the day, also when pressure rises.", "Joy can make serious topics look smaller than they are.", "When did my team last have joy in what they do, together?"],
+    ["Humor", "You take the game seriously, yourself not too much.", "In tense phases you release pressure without belittling anything.", "Humor can make serious topics small.", "Where did my humor recently stop a serious talk?"],
+    ["Ambition", "You want more than what is there right now.", "You move limits and raise standards.", "Ambition without breaks costs energy that you need later.", "When did I last celebrate a success on purpose?"],
+    ["Loyalty", "You stand with your people, also when it gets difficult.", "Players feel safe with you.", "Loyalty can block decisions that would serve the whole team.", "With whom do I find it hard to make an uncomfortable decision?"],
+    ["Creativity", "You look for ways that nobody has gone yet.", "New solutions appear where others stay with routine.", "Constant novelty tires teams that need stability.", "What works well now and should stay unchanged on purpose?"]
+  ];
+  var BY = {};
+  V.forEach(function (v) { BY[v[0]] = { name: v[0], bed: v[1], st: v[2], fall: v[3], frage: v[4] }; });
+
+  // The six arenas of a coach's daily work
+  var FIELDS = [
+    { k: "training", name: "Training", short: "Training", desc: "How you plan, run and review your sessions." },
+    { k: "match", name: "Match day", short: "Match day", desc: "Preparation, decisions and behaviour on the touchline." },
+    { k: "single", name: "One-to-one", short: "One-to-one", desc: "Feedback, selection and development talks with single players." },
+    { k: "team", name: "Team", short: "Team", desc: "The rules, roles and atmosphere you create in the group." },
+    { k: "tough", name: "Tough moments", short: "Tough moments", desc: "Losses, mistakes, conflicts and criticism." },
+    { k: "self", name: "Myself", short: "Myself", desc: "How you lead yourself: energy, reflection and recovery." }
+  ];
+  function score(k) { var s = state.fields && state.fields[k]; return typeof s === "number" ? s : null; }
+  function isRated(k) { var s = score(k); return s !== null && s >= 0; }
+  function ratedCount() { return FIELDS.filter(function (f) { return isRated(f.k); }).length; }
+  var STEPS = ["Values", "Core", "Arenas", "Impulse", "Compass"];
+  var MIN = 3, MAX = 6;
+  var KEY = "hpsi-coaching-compass-v2";
+  var EVENT = "HPSI · Coach education Estonia";
+  var QUOTE = "Only those who know themselves can lead others.";
+  var state = { step: 0, name: "", picks: [], core: "", coreText: "", fields: {}, a1: "", a2: "", pressure: "" };
+
+  function load() {
+    try {
+      var s = JSON.parse(localStorage.getItem(KEY) || "null");
+      if (s && typeof s === "object") {
+        Object.keys(state).forEach(function (k) { if (k in s) state[k] = s[k]; });
+        state.picks = (state.picks || []).filter(function (p) { return BY[p]; }).slice(0, MAX);
+        if (state.picks.indexOf(state.core) < 0) state.core = "";
+        if (state.picks.indexOf(state.pressure) < 0) state.pressure = "";
+        if (state.step > 1 && state.picks.length < MIN) state.step = 1;
+        if (state.step > 2 && !state.core) state.step = 2;
+        if (!state.fields || typeof state.fields !== "object") state.fields = {};
+        if (state.step > 3 && ratedCount() < 2) state.step = 3;
+      }
+    } catch (e) {}
+  }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+  function reset() {
+    state = { step: 0, name: "", picks: [], core: "", coreText: "", fields: {}, a1: "", a2: "", pressure: "" };
+    try { localStorage.removeItem(KEY); } catch (e) {}
+    render();
+  }
+
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function join(a) { return a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + " and " + a[a.length - 1]; }
+  var app = document.getElementById("app");
+  var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function top() { try { window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" }); } catch (e) { window.scrollTo(0, 0); } }
+  function go(n) { state.step = n; save(); render(); top(); }
+
+  var LOGO_POS = "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0NDQuMTIgMTY4LjY2Ij48cGF0aCBkPSJNMTE4NS4yMSw1ODQuNjYsMTIyMS4xMiw0MTZIMTE4NS4zbC0zNS45MSwxNjguNjZaTTg0OC43Myw0MTZIODEyLjkxTDc3Nyw1ODQuNjZoMzUuODJMODQ4LjczLDQxNlptMjcwLjEsMGMzLDkuMjYsMi4zNywyMC4xNS40NywzMC4yNWwtLjg2LDRoLTM0LjExbDEuNDItNi44MmMyLjI4LTEyLjUxLDItMjEuMzItNi44Mi0yMS4zMi01LjY5LDAtOS42NywzLjY5LTExLjM3LDEzLjM2LTIuMjcsMTMuMzYtLjI5LDE5LjMzLDEyLjc5LDM0LjY4LDI1LjMsMjkuNTYsMzEsNDQuNjMsMjUsNzMuOTEtNC41NCwyMS4zMS0xMy40NywzNC41Mi0yOC43Nyw0MC42MmgzN0wxMTQ5LjQ4LDQxNlptLTEwNC43MSw0Ni4xNywzLjQxLTE2LjQ5YzIuNTYtMTIuNzksMi0yMS4zMi0xMC4yMy0yMS4zMmgtNy4xMWwtMTEuNjYsNTYuNTdoNy4zOWMxMS45NCwwLDE1LjM1LTYuMjUsMTguMi0xOC43NlptLTEuNDMsNzMuNjMuODYtNC41NWgzNS41M2wtMS43LDkuMWMtMi4yOCwxMy4wNy0uNTcsMTkuOSw4LjI0LDE5LjksNy42OCwwLDExLjY1LTYsMTMuOTMtMTguNzcsMy4xMy0xNS42My41Ny0yNS0xNS42NC00My40OS00LjA5LTQuNjktNy42Mi04LjkzLTEwLjY2LTEzLTcuOTIsMTYuNjktMjEuNzYsMjQuOTMtNDksMjQuOTNIOTgybC0xNS42Nyw3NC43M2g2My40MWMtMTcuMy03LjQ5LTIyLjA5LTI1LTE3LTQ4Ljg2Wk05NjYuMTYsNDE2SDk0My40Mkw5MDcuNzcsNTg0LjY2SDkzMC41TDk2Ni4xNiw0MTZabS01OC44NSwwSDg4NC41N2wtMTEuNDUsNTQuMTNoMjIuNzRMOTA3LjMxLDQxNlpNODQ4LjY0LDU4NC42NmgyMi43NEw4ODksNTAxLjRIODY2LjNsLTE3LjY2LDgzLjI2WiIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoLTc3NyAtNDE2KSIvPjwvc3ZnPg==", LOGO_NEG = "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0NDQuMTIgMTY4LjY2Ij48ZGVmcz48c3R5bGU+LmF7ZmlsbDojZmZmO308L3N0eWxlPjwvZGVmcz48cGF0aCBjbGFzcz0iYSIgZD0iTTExODUuMjEsNTg0LjY2LDEyMjEuMTIsNDE2SDExODUuM2wtMzUuOTEsMTY4LjY2Wk04NDguNzMsNDE2SDgxMi45MUw3NzcsNTg0LjY2aDM1LjgyTDg0OC43Myw0MTZabTI3MC4xLDBjMyw5LjI2LDIuMzcsMjAuMTUuNDcsMzAuMjVsLS44Niw0aC0zNC4xMWwxLjQyLTYuODJjMi4yOC0xMi41MSwyLTIxLjMyLTYuODItMjEuMzItNS42OSwwLTkuNjcsMy42OS0xMS4zNywxMy4zNi0yLjI3LDEzLjM2LS4yOSwxOS4zMywxMi43OSwzNC42OCwyNS4zLDI5LjU2LDMxLDQ0LjYzLDI1LDczLjkxLTQuNTQsMjEuMzEtMTMuNDcsMzQuNTItMjguNzcsNDAuNjJoMzdMMTE0OS40OCw0MTZabS0xMDQuNzEsNDYuMTcsMy40MS0xNi40OWMyLjU2LTEyLjc5LDItMjEuMzItMTAuMjMtMjEuMzJoLTcuMTFsLTExLjY2LDU2LjU3aDcuMzljMTEuOTQsMCwxNS4zNS02LjI1LDE4LjItMTguNzZabS0xLjQzLDczLjYzLjg2LTQuNTVoMzUuNTNsLTEuNyw5LjFjLTIuMjgsMTMuMDctLjU3LDE5LjksOC4yNCwxOS45LDcuNjgsMCwxMS42NS02LDEzLjkzLTE4Ljc3LDMuMTMtMTUuNjMuNTctMjUtMTUuNjQtNDMuNDktNC4wOS00LjY5LTcuNjItOC45My0xMC42Ni0xMy03LjkyLDE2LjY5LTIxLjc2LDI0LjkzLTQ5LDI0LjkzSDk4MmwtMTUuNjcsNzQuNzNoNjMuNDFjLTE3LjMtNy40OS0yMi4wOS0yNS0xNy00OC44NlpNOTY2LjE2LDQxNkg5NDMuNDJMOTA3Ljc3LDU4NC42Nkg5MzAuNUw5NjYuMTYsNDE2Wm0tNTguODUsMEg4ODQuNTdsLTExLjQ1LDU0LjEzaDIyLjc0TDkwNy4zMSw0MTZaTTg0OC42NCw1ODQuNjZoMjIuNzRMODg5LDUwMS40SDg2Ni4zbC0xNy42Niw4My4yNloiIHRyYW5zZm9ybT0idHJhbnNsYXRlKC03NzcgLTQxNikiLz48L3N2Zz4=", logoImg = null;
+  function loadLogo() {
+    return new Promise(function (res) {
+      if (logoImg) return res();
+      var im = new Image(); im.onload = function () { logoImg = im; res(); }; im.onerror = function () { res(); }; im.src = LOGO_POS;
+    });
+  }
+  function logoHTML(cls) {
+    return '<span class="' + cls + '"><img class="lg-l" src="' + LOGO_POS + '" alt="HPSI"><img class="lg-d" src="' + LOGO_NEG + '" alt="" aria-hidden="true"></span>';
+  }
+  function progress() {
+    var h = logoHTML("toplogo") + '<nav class="progress" aria-label="Progress">';
+    STEPS.forEach(function (s, i) {
+      var cls = i + 1 < state.step ? "done" : i + 1 === state.step ? "now" : "";
+      h += '<div class="pstep ' + cls + '"' + (cls === "now" ? ' aria-current="step"' : "") + '><span class="dot"></span><em>' + s + "</em></div>";
+      if (i < STEPS.length - 1) h += '<div class="pline"></div>';
+    });
+    return h + "</nav>";
+  }
+  function pillsHTML() {
+    return '<div class="pills">' + state.picks.map(function (p) { return '<span class="pill' + (p === state.core ? " core" : "") + '">' + esc(p) + "</span>"; }).join("") + "</div>";
+  }
+
+  // ---- Step 0: intro ----
+  function viewIntro() {
+    app.innerHTML =
+      '<div class="stack step-in">' +
+      '<section class="hero">' +
+      logoHTML("herologo") +
+      '<p class="eyebrow">' + esc(EVENT) + "</p>" +
+      "<h1>Coaching&shy; compass</h1>" +
+      "<blockquote><p>“" + QUOTE + "”</p><cite>Bernhard Peters</cite></blockquote>" +
+      "</section>" +
+      '<p class="lead">Before you lead players and a team, look at what carries you yourself. You choose your values, find your core, check it against your daily coaching and take home a compass for reflection.</p>' +
+      '<ol class="ablauf">' +
+      "<li><b>Values</b><span>Choose three to six values. Fewer is sharper.</span></li>" +
+      "<li><b>Core value</b><span>Which value carries the greatest personal meaning for you as a coach?</span></li>" +
+      "<li><b>Arenas</b><span>Where in your coaching do you live your values most?</span></li>" +
+      "<li><b>Impulse</b><span>A pressure check and one sentence to take with you.</span></li>" +
+      "<li><b>Compass</b><span>Your personal coaching compass for self-reflection.</span></li>" +
+      "</ol>" +
+      '<label class="field" for="name">Your first name <small>Optional. It only appears on your compass.</small>' +
+      '<input type="text" id="name" autocomplete="given-name" maxlength="30" placeholder="e.g. Mari" value="' + esc(state.name) + '"></label>' +
+      '<div class="nav"><button class="btn" id="start"><span>Let’s go</span></button></div>' +
+      '<p class="hint">Your entries stay on your device. Nobody else sees them.</p>' +
+      "</div>";
+    document.getElementById("name").addEventListener("input", function (e) { state.name = e.target.value; save(); });
+    document.getElementById("start").addEventListener("click", function () { go(1); });
+  }
+
+  // ---- Step 1: choose values ----
+  function viewValues() {
+    var chips = V.map(function (v) {
+      return '<button type="button" class="chip" data-v="' + esc(v[0]) + '" aria-pressed="false">' + esc(v[0]) + "</button>";
+    }).join("");
+    app.innerHTML =
+      '<div class="step-in">' + progress() + '<div class="stack">' +
+      "<h2>What carries your coaching?</h2>" +
+      '<p class="lead">Choose the values that describe you best as a coach. At least three, at most six. Reduce on purpose, because a slim compass shows more clearly.</p>' +
+      '<div class="counter"><div class="dots" id="dots" aria-hidden="true"></div><span class="count-text" id="count"></span></div>' +
+      '<p class="msg" id="msg" aria-live="polite"></p>' +
+      '<div class="chips" id="chips">' + chips + "</div>" +
+      '<div class="nav"><button class="btn ghost" id="back"><span>Back</span></button><button class="btn" id="next"><span>Next</span></button></div>' +
+      "</div></div>";
+    document.getElementById("chips").addEventListener("click", function (e) {
+      var b = e.target.closest(".chip"); if (!b) return;
+      var v = b.getAttribute("data-v"), i = state.picks.indexOf(v), msg = document.getElementById("msg");
+      if (i >= 0) { state.picks.splice(i, 1); if (state.core === v) state.core = ""; msg.textContent = ""; }
+      else if (state.picks.length >= MAX) { msg.textContent = "Six is the maximum. Remove one first if you want another."; return; }
+      else { state.picks.push(v); msg.textContent = ""; }
+      save(); paintValues();
+    });
+    document.getElementById("back").addEventListener("click", function () { go(0); });
+    document.getElementById("next").addEventListener("click", function () { if (state.picks.length >= MIN) go(2); });
+    paintValues();
+  }
+  function paintValues() {
+    var n = state.picks.length, d = "";
+    for (var i = 0; i < MAX; i++) d += '<i class="' + (i < n ? "on" : "") + (i >= MIN ? " opt" : "") + '"></i>';
+    document.getElementById("dots").innerHTML = d;
+    document.getElementById("count").textContent = n === 0 ? "None chosen yet" : n + " of max. " + MAX + " chosen" + (n < MIN ? ", at least " + (MIN - n) + " more" : "");
+    Array.prototype.forEach.call(document.querySelectorAll(".chip"), function (b) {
+      var on = state.picks.indexOf(b.getAttribute("data-v")) >= 0;
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+      b.classList.toggle("locked", !on && n >= MAX);
+    });
+    document.getElementById("next").disabled = n < MIN;
+  }
+
+  // ---- Step 2: core value ----
+  function viewCore() {
+    var opts = state.picks.map(function (p) {
+      return '<button type="button" class="core-opt" data-c="' + esc(p) + '" aria-pressed="' + (state.core === p) + '"><strong>' + esc(p) + "</strong><span>" + esc(BY[p].bed) + "</span></button>";
+    }).join("");
+    app.innerHTML =
+      '<div class="step-in">' + progress() + '<div class="stack">' +
+      "<h2>Which value is your core?</h2>" +
+      '<p class="lead">If you could keep only one, which would it be? That is your core value.</p>' +
+      '<div class="core-list" id="coreList">' + opts + "</div>" +
+      '<label class="field" for="coreText">What does your core value mean to you, and where does it come from? <small>One sentence in your own words. It goes on your poster.</small>' +
+      '<textarea id="coreText" maxlength="200" placeholder="For me this means …">' + esc(state.coreText) + "</textarea></label>" +
+      '<div class="nav"><button class="btn ghost" id="back"><span>Back</span></button><button class="btn" id="next"><span>Next</span></button></div>' +
+      "</div></div>";
+    document.getElementById("coreList").addEventListener("click", function (e) {
+      var b = e.target.closest(".core-opt"); if (!b) return;
+      state.core = b.getAttribute("data-c"); save(); paintCore();
+    });
+    document.getElementById("coreText").addEventListener("input", function (e) { state.coreText = e.target.value; save(); });
+    document.getElementById("back").addEventListener("click", function () { go(1); });
+    document.getElementById("next").addEventListener("click", function () { if (state.core) go(3); });
+    paintCore();
+  }
+  function paintCore() {
+    Array.prototype.forEach.call(document.querySelectorAll(".core-opt"), function (b) {
+      b.setAttribute("aria-pressed", b.getAttribute("data-c") === state.core ? "true" : "false");
+    });
+    document.getElementById("next").disabled = !state.core;
+  }
+
+  // ---- Step 3: six coaching arenas, scale 0 to 10 ----
+  function viewFields() {
+    var rows = FIELDS.map(function (f) {
+      return '<div class="frow" data-row="' + f.k + '"><div class="stack-xs"><h3>' + esc(f.name) + '</h3><p class="mute">' + esc(f.desc) + "</p></div>" +
+        '<div class="sl"><input type="range" class="range unset" min="0" max="10" step="1" value="0" data-f="' + f.k + '" aria-label="' + esc(f.name) + ', 0 to 10"><output class="val" data-v="' + f.k + '">–</output></div>' +
+        '<div class="rates"><span class="ends">0 not at all, 10 fully</span><button type="button" class="skip" data-f="' + f.k + '" data-s="-1">Skip</button></div></div>';
+    }).join("");
+    app.innerHTML =
+      '<div class="step-in">' + progress() + '<div class="stack">' +
+      "<h2>Where do you live your values?</h2>" + pillsHTML() +
+      '<p class="lead">In which of these six arenas can you live your values most right now?</p>' +
+      '<p class="hint">Move the slider from 0 to 10. If an arena does not apply to you, tap “Skip”. Rate at least two arenas, so your compass gets a direction.</p>' +
+      '<div class="frows" id="frows">' + rows + "</div>" +
+      '<p class="msg" id="fmsg" aria-live="polite"></p>' +
+      '<div class="nav"><button class="btn ghost" id="back"><span>Back</span></button><button class="btn" id="next"><span>Next</span></button></div>' +
+      "</div></div>";
+    var box = document.getElementById("frows");
+    function setRange(el) { state.fields[el.getAttribute("data-f")] = parseInt(el.value, 10); save(); paintFields(); }
+    ["input", "change", "pointerup", "touchend", "keyup"].forEach(function (ev) {
+      box.addEventListener(ev, function (e) { var el = e.target.closest(".range"); if (el) setRange(el); });
+    });
+    box.addEventListener("click", function (e) {
+      var b = e.target.closest(".skip"); if (!b) return;
+      var k = b.getAttribute("data-f");
+      if (state.fields[k] === -1) delete state.fields[k]; else state.fields[k] = -1;
+      save(); paintFields();
+    });
+    document.getElementById("back").addEventListener("click", function () { go(2); });
+    document.getElementById("next").addEventListener("click", function () { if (ratedCount() >= 2) go(4); });
+    paintFields();
+  }
+  function paintFields() {
+    FIELDS.forEach(function (f) {
+      var s = score(f.k), row = document.querySelector('[data-row="' + f.k + '"]');
+      var r = row.querySelector(".range"), o = row.querySelector(".val"), sk = row.querySelector(".skip");
+      r.classList.toggle("unset", !isRated(f.k));
+      r.classList.toggle("off", s === -1);
+      if (isRated(f.k)) r.value = String(s);
+      r.style.setProperty("--p", (isRated(f.k) ? s * 10 : 0) + "%");
+      o.textContent = isRated(f.k) ? String(s) : "–";
+      sk.classList.toggle("on", s === -1); sk.setAttribute("aria-pressed", s === -1 ? "true" : "false");
+    });
+    var n = ratedCount();
+    document.getElementById("fmsg").textContent = n >= 2 ? "" : "Rate at least two arenas, so your compass gets a direction.";
+    document.getElementById("next").disabled = n < 2;
+  }
+
+  // ---- Step 4: impulse ----
+  function pressureLine(c) {
+    if (!state.pressure || !BY[state.pressure]) return "";
+    var t = state.pressure + " slips first. " + (state.a2.trim() || BY[state.pressure].fall);
+    return t;
+  }
+  function footBlocks(c) {
+    var b = [];
+    if (state.a1.trim()) b.push({ k: "What my players experience", t: state.a1.trim() });
+    var p = pressureLine(c);
+    if (p) b.push({ k: "Under pressure", t: p });
+    if (!b.length) b.push({ k: "Question for your next session", t: c.frage });
+    return b;
+  }
+  function viewQuestions() {
+    var chips = state.picks.map(function (p) {
+      return '<button type="button" class="chip" data-p="' + esc(p) + '" aria-pressed="' + (state.pressure === p) + '">' + esc(p) + "</button>";
+    }).join("");
+    app.innerHTML =
+      '<div class="step-in">' + progress() + '<div class="stack">' +
+      "<h2>Your impulse</h2>" + pillsHTML() +
+      '<section class="panel"><h3>Under pressure check</h3>' +
+      '<p class="lead">Think of the last time you were under real pressure: a loss, a conflict, a tight deadline. Which of your values was the first to slip?</p>' +
+      '<div class="chips" id="pchips">' + chips + "</div>" +
+      '<label class="field" for="a2">What do I do instead, and what do I want to do next time? <small>One sentence. Optional.</small><textarea id="a2" maxlength="200" placeholder="Then I tend to … Next time I want to …">' + esc(state.a2) + "</textarea></label></section>" +
+      '<label class="field" for="a1">My players would describe a situation that shows my core value, ' + esc(state.core) + '. <small>Optional. For example: When …</small><textarea id="a1" maxlength="200" placeholder="When …">' + esc(state.a1) + "</textarea></label>" +
+      '<div class="nav"><button class="btn ghost" id="back"><span>Back</span></button><button class="btn" id="next"><span>Create compass</span></button></div>' +
+      "</div></div>";
+    document.getElementById("pchips").addEventListener("click", function (e) {
+      var b = e.target.closest(".chip"); if (!b) return;
+      var v = b.getAttribute("data-p");
+      state.pressure = state.pressure === v ? "" : v; save();
+      Array.prototype.forEach.call(document.querySelectorAll("#pchips .chip"), function (x) { x.setAttribute("aria-pressed", x.getAttribute("data-p") === state.pressure ? "true" : "false"); });
+    });
+    document.getElementById("a1").addEventListener("input", function (e) { state.a1 = e.target.value; save(); });
+    document.getElementById("a2").addEventListener("input", function (e) { state.a2 = e.target.value; save(); });
+    document.getElementById("back").addEventListener("click", function () { go(3); });
+    document.getElementById("next").addEventListener("click", function () { go(5); });
+  }
+
+  // ---- Step 5: result ----
+  function extremes() {
+    var rated = FIELDS.filter(function (f) { return isRated(f.k); });
+    if (rated.length < 2) return null;
+    var hi = rated[0], lo = rated[0];
+    rated.forEach(function (f) { if (score(f.k) > score(hi.k)) hi = f; });
+    rated.forEach(function (f) { if (score(f.k) < score(lo.k)) lo = f; });
+    if (score(hi.k) === score(lo.k)) return { even: true };
+    return { hi: hi, lo: lo };
+  }
+  function polar(cx, cy, r, deg) { var a = deg * Math.PI / 180; return [cx + r * Math.cos(a), cy + r * Math.sin(a)]; }
+  function wedge(cx, cy, r0, r1, a0, a1) {
+    var p0 = polar(cx, cy, r1, a0), p1 = polar(cx, cy, r1, a1), p2 = polar(cx, cy, r0, a1), p3 = polar(cx, cy, r0, a0);
+    function f(p) { return p[0].toFixed(1) + " " + p[1].toFixed(1); }
+    return "M " + f(p0) + " A " + r1 + " " + r1 + " 0 0 1 " + f(p1) + " L " + f(p2) + " A " + r0 + " " + r0 + " 0 0 0 " + f(p3) + " Z";
+  }
+  // One data model for the on-screen graphic and the export
+  function compassModel(core, others, ex) {
+    var cx = 400, cy = 320, R = 236, hubR = 132, r0 = 140, step = (R - 8 - r0) / 5;
+    var m = { vb: [-80, 0, 960, 640], cx: cx, cy: cy, R: R, r0: r0, hubR: hubR, rings: [], ticks: [], wedges: [], labels: [], needle: null };
+    var i, d;
+    for (i = 1; i <= 5; i++) m.rings.push(r0 + step * i);
+    for (d = 0; d < 360; d += 5) {
+      var len = d % 90 === 0 ? 20 : d % 30 === 0 ? 13 : 7, a = polar(cx, cy, R, d - 90), b = polar(cx, cy, R + len, d - 90);
+      m.ticks.push({ x1: a[0], y1: a[1], x2: b[0], y2: b[1], big: d % 30 === 0 });
+    }
+    FIELDS.forEach(function (f, idx) {
+      var c = -90 + 60 * idx, s = score(f.k), top = !!(ex && ex.hi && ex.hi.k === f.k);
+      m.wedges.push({ a0: c - 27, a1: c + 27, r0: r0, r1: isRated(f.k) ? Math.max(r0 + 3, r0 + step * s / 2) : r0 + step * 5, cls: isRated(f.k) ? (top ? "top" : "") : "off" });
+      var cos = Math.cos(c * Math.PI / 180), mid = Math.abs(cos) < 0.1, lp = polar(cx, cy, R + 40, c);
+      m.labels.push({ x: lp[0], y: lp[1] + (mid ? (lp[1] < cy ? -8 : 24) : 9), anchor: mid ? "middle" : cos > 0 ? "start" : "end", text: f.short, top: top, off: !isRated(f.k) });
+    });
+    if (ex && ex.hi) {
+      var ang = -90 + 60 * FIELDS.indexOf(ex.hi), u = polar(0, 0, 1, ang), p = [-u[1], u[0]];
+      var bs = [cx + u[0] * (R - 2), cy + u[1] * (R - 2)], tip = [cx + u[0] * (R + 24), cy + u[1] * (R + 24)];
+      m.needle = { x1: cx + u[0] * (hubR - 6), y1: cy + u[1] * (hubR - 6), x2: bs[0], y2: bs[1], head: [tip, [bs[0] + p[0] * 10, bs[1] + p[1] * 10], [bs[0] - p[0] * 10, bs[1] - p[1] * 10]] };
+    }
+    var n = core.length, longest = 0;
+    others.forEach(function (o) { if (o.length > longest) longest = o.length; });
+    var valFs = longest > 14 ? 21 : 24, lh = valFs + 5, blockH = 92 + others.length * lh, y0 = cy - blockH / 2;
+    m.hub = {
+      labelY: y0 + 10, nameY: y0 + 42, ruleY: y0 + 66, name: n <= 11 ? core.toUpperCase() : core,
+      fs: n <= 8 ? 32 : n <= 11 ? 26 : n <= 14 ? 21 : 17, valFs: valFs,
+      vals: others.map(function (o, k) { return { text: o, y: y0 + 92 + k * lh }; })
+    };
+    m.aria = "Your coaching compass with core value " + core + (others.length ? " and the values " + others.join(", ") : "") + ". " +
+      FIELDS.map(function (f) { var s = score(f.k); return f.short + ": " + (isRated(f.k) ? s + " of 10" : s === -1 ? "skipped" : "not rated"); }).join(", ");
+    return m;
+  }
+  function compassSVG(core, others, ex) {
+    var m = compassModel(core, others, ex), s = "";
+    function f1(v) { return v.toFixed(1); }
+    m.rings.forEach(function (r) { s += '<circle class="gring" cx="' + m.cx + '" cy="' + m.cy + '" r="' + f1(r) + '"/>'; });
+    m.ticks.forEach(function (t) { s += '<line class="tick' + (t.big ? " big" : "") + '" x1="' + f1(t.x1) + '" y1="' + f1(t.y1) + '" x2="' + f1(t.x2) + '" y2="' + f1(t.y2) + '"/>'; });
+    s += '<circle class="rim" cx="' + m.cx + '" cy="' + m.cy + '" r="' + m.R + '"/>';
+    m.wedges.forEach(function (w) { s += '<path class="wedge' + (w.cls ? " " + w.cls : "") + '" d="' + wedge(m.cx, m.cy, w.r0, w.r1, w.a0, w.a1) + '"/>'; });
+    m.labels.forEach(function (l) {
+      s += '<text class="flabel' + (l.top ? " top" : "") + (l.off ? " off" : "") + '" x="' + f1(l.x) + '" y="' + f1(l.y) + '" text-anchor="' + l.anchor + '">' + esc(l.text) + "</text>";
+    });
+    if (m.needle) {
+      var nd = m.needle;
+      s += '<line class="needle" x1="' + f1(nd.x1) + '" y1="' + f1(nd.y1) + '" x2="' + f1(nd.x2) + '" y2="' + f1(nd.y2) + '"/>';
+      s += '<polygon class="needle-head" points="' + nd.head.map(function (q) { return f1(q[0]) + "," + f1(q[1]); }).join(" ") + '"/>';
+    }
+    var h = m.hub;
+    s += '<circle class="core-shape" cx="' + m.cx + '" cy="' + m.cy + '" r="' + m.hubR + '"/>' +
+      '<text class="core-label" x="' + m.cx + '" y="' + f1(h.labelY) + '">CORE VALUE</text>' +
+      '<text class="core-text" x="' + m.cx + '" y="' + f1(h.nameY) + '" style="font-size:' + h.fs + 'px">' + esc(h.name) + "</text>" +
+      '<line class="hub-rule" x1="' + (m.cx - 52) + '" y1="' + f1(h.ruleY) + '" x2="' + (m.cx + 52) + '" y2="' + f1(h.ruleY) + '"/>';
+    h.vals.forEach(function (v) { s += '<text class="hub-val" x="' + m.cx + '" y="' + f1(v.y) + '" style="font-size:' + h.valFs + 'px">' + esc(v.text) + "</text>"; });
+    return '<svg class="compass" viewBox="' + m.vb.join(" ") + '" role="img" aria-label="' + esc(m.aria) + '">' + s + "</svg>";
+  }
+
+  // ---- Export as image and PDF ----
+  var HEADF = '"Barlow Condensed", "Arial Narrow", Arial, sans-serif';
+  var BODYF = '"Barlow Semi Condensed", "Arial Narrow", Arial, sans-serif';
+  var INK = "#000000", PAPER = "#ffffff", MUTE = "#666666", L1 = "rgba(0,0,0,0.16)", L2 = "rgba(0,0,0,0.38)";
+  function fontsReady() {
+    if (!document.fonts || !document.fonts.load) return Promise.resolve();
+    var specs = ['600 20px "Barlow Condensed"', '700 20px "Barlow Condensed"', 'italic 700 20px "Barlow Condensed"', 'italic 900 20px "Barlow Condensed"',
+      '400 20px "Barlow Semi Condensed"', '500 20px "Barlow Semi Condensed"', '600 20px "Barlow Semi Condensed"'];
+    return Promise.all(specs.map(function (s) { return document.fonts.load(s, "Aä"); })).catch(function () {});
+  }
+  function spaced(ctx, text, x, y, sp, align) {
+    var ws = [], w = 0, i;
+    for (i = 0; i < text.length; i++) { ws.push(ctx.measureText(text.charAt(i)).width); w += ws[i] + (i < text.length - 1 ? sp : 0); }
+    var px = align === "right" ? x - w : align === "center" ? x - w / 2 : x;
+    ctx.textAlign = "left";
+    for (i = 0; i < text.length; i++) { ctx.fillText(text.charAt(i), px, y); px += ws[i] + sp; }
+    return w;
+  }
+  function wrapLines(ctx, text, maxW) {
+    var words = String(text).replace(/\s+/g, " ").trim().split(" "), lines = [], cur = "";
+    words.forEach(function (w) {
+      var t = cur ? cur + " " + w : w;
+      if (!cur || ctx.measureText(t).width <= maxW) cur = t; else { lines.push(cur); cur = w; }
+    });
+    if (cur) lines.push(cur);
+    return lines;
+  }
+  function drawCompass(ctx, m, X, Y, k) {
+    var rad = Math.PI / 180;
+    ctx.save(); ctx.translate(X - m.vb[0] * k, Y - m.vb[1] * k); ctx.scale(k, k);
+    ctx.lineWidth = 1; ctx.strokeStyle = L1;
+    m.rings.forEach(function (r) { ctx.beginPath(); ctx.arc(m.cx, m.cy, r, 0, Math.PI * 2); ctx.stroke(); });
+    m.ticks.forEach(function (t) {
+      ctx.globalAlpha = t.big ? 1 : 0.55; ctx.strokeStyle = INK; ctx.lineWidth = t.big ? 2 : 1;
+      ctx.beginPath(); ctx.moveTo(t.x1, t.y1); ctx.lineTo(t.x2, t.y2); ctx.stroke();
+    });
+    ctx.globalAlpha = 1; ctx.strokeStyle = INK; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(m.cx, m.cy, m.R, 0, Math.PI * 2); ctx.stroke();
+    m.wedges.forEach(function (w) {
+      ctx.beginPath(); ctx.arc(m.cx, m.cy, w.r1, w.a0 * rad, w.a1 * rad, false); ctx.arc(m.cx, m.cy, w.r0, w.a1 * rad, w.a0 * rad, true); ctx.closePath();
+      if (w.cls === "off") { ctx.setLineDash([4, 5]); ctx.strokeStyle = L2; ctx.lineWidth = 1.5; ctx.stroke(); ctx.setLineDash([]); }
+      else { ctx.globalAlpha = w.cls === "top" ? 0.34 : 0.12; ctx.fillStyle = INK; ctx.fill(); ctx.globalAlpha = 1; ctx.strokeStyle = INK; ctx.lineWidth = w.cls === "top" ? 3 : 2; ctx.stroke(); }
+    });
+    ctx.textBaseline = "alphabetic";
+    m.labels.forEach(function (l) {
+      ctx.font = (l.top ? "italic 900 " : "700 ") + "28px " + HEADF; ctx.fillStyle = l.off ? MUTE : INK; ctx.textAlign = l.anchor === "middle" ? "center" : l.anchor === "start" ? "left" : "right";
+      ctx.fillText(l.text, l.x, l.y);
+    });
+    if (m.needle) {
+      var nd = m.needle;
+      ctx.strokeStyle = INK; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(nd.x1, nd.y1); ctx.lineTo(nd.x2, nd.y2); ctx.stroke();
+      ctx.fillStyle = INK; ctx.beginPath(); ctx.moveTo(nd.head[0][0], nd.head[0][1]); ctx.lineTo(nd.head[1][0], nd.head[1][1]); ctx.lineTo(nd.head[2][0], nd.head[2][1]); ctx.closePath(); ctx.fill();
+    }
+    var h = m.hub;
+    ctx.fillStyle = INK; ctx.beginPath(); ctx.arc(m.cx, m.cy, m.hubR, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = PAPER; ctx.globalAlpha = 0.8; ctx.font = "700 12px " + HEADF; spaced(ctx, "CORE VALUE", m.cx, h.labelY + 4, 2.2, "center"); ctx.globalAlpha = 1;
+    ctx.font = "italic 900 " + h.fs + "px " + HEADF; ctx.textAlign = "center"; ctx.fillText(h.name, m.cx, h.nameY + h.fs * 0.34);
+    ctx.globalAlpha = 0.5; ctx.strokeStyle = PAPER; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(m.cx - 52, h.ruleY); ctx.lineTo(m.cx + 52, h.ruleY); ctx.stroke(); ctx.globalAlpha = 1;
+    ctx.font = "600 " + h.valFs + "px " + HEADF; ctx.textAlign = "center";
+    h.vals.forEach(function (v) { ctx.fillText(v.text, m.cx, v.y + h.valFs * 0.34); });
+    ctx.restore();
+  }
+  function makePosterCanvas() {
+    return fontsReady().then(loadLogo).then(function () {
+      var c = BY[state.core], others = state.picks.filter(function (p) { return p !== state.core; }), ex = extremes();
+      var W = 2480, H = 3508, u = W / 100, pad = 5 * u, iw = W - 2 * pad, colW = (iw - 4 * u) / 2;
+      var cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+      var ctx = cv.getContext("2d");
+      ctx.fillStyle = PAPER; ctx.fillRect(0, 0, W, H); ctx.textBaseline = "alphabetic";
+      function F(style, weight, size, fam) { return style + " " + weight + " " + size + "px " + fam; }
+
+      // Section 1: header
+      var LH = 14 * u * 168.66 / 444.12, hdrH = 13.4 * u - 1.6 * u + LH;
+      // Section 3: sentence about the core value
+      var sumFont = F("italic", 700, 2.9 * u, HEADF); ctx.font = sumFont;
+      var sumLines = wrapLines(ctx, posterSum(c), iw), sumLH = 2.9 * u * 1.15, sumH = sumLines.length * sumLH;
+      // Section 4: core value and other values
+      var items = posterItems(c, others);
+      var cells = items.map(function (it) {
+        ctx.font = F("italic", 900, 2.2 * u, HEADF);
+        var nameLines = wrapLines(ctx, it.t.toUpperCase(), colW), nameH = nameLines.length * 2.2 * u * 1.05;
+        ctx.font = F("normal", 400, 2.1 * u, BODYF);
+        var qLines = wrapLines(ctx, it.x, colW), qH = qLines.length * 2.1 * u * 1.22;
+        return { nameLines: nameLines, nameH: nameH, qLines: qLines, qH: qH, h: 0.3 * u + 1.1 * u + nameH + 0.7 * u + qH };
+      });
+      var nRows = Math.ceil(cells.length / 2);
+      var rowH = [];
+      for (var rr = 0; rr < nRows; rr++) rowH.push(Math.max(cells[2 * rr].h, cells[2 * rr + 1] ? cells[2 * rr + 1].h : 0));
+      var gridH = rowH.reduce(function (a, b) { return a + b; }, 0) + (nRows - 1) * 2.2 * u;
+      // Section 5: footer
+      var w1 = (iw - 4 * u) * 1.1 / 2.1, w2 = (iw - 4 * u) / 2.1;
+      var fb = footBlocks(c), maxL = fb.length > 1 ? 3 : 5;
+      ctx.font = F("normal", 400, 2.2 * u, BODYF);
+      fb.forEach(function (b) {
+        b.l = wrapLines(ctx, b.t, w1);
+        if (b.l.length > maxL) { b.l = b.l.slice(0, maxL); b.l[maxL - 1] = b.l[maxL - 1].replace(/\s*\S*$/, "") + " …"; }
+      });
+      ctx.font = F("italic", 700, 2.6 * u, HEADF);
+      var ql = wrapLines(ctx, "“" + QUOTE + "”", w2);
+      var leftH = fb.reduce(function (a, b) { return a + 1.9 * u * 1.2 + 0.4 * u + b.l.length * 2.2 * u * 1.25; }, 0) + (fb.length - 1) * 1.4 * u, rightH = ql.length * 2.6 * u * 1.1 + 1 * u + 1.8 * u * 1.2;
+      var footH = 0.5 * u + 2 * u + Math.max(leftH, rightH);
+      // Section 2: the compass takes the remaining space
+      var gMin = 1.8 * u, kMax = 0.8 * iw / 960, availC = H - 2 * pad - hdrH - sumH - gridH - footH - 4 * gMin;
+      var ch = Math.min(640 * kMax, availC), k = ch / 640, cw = 960 * k;
+      var gap = (H - 2 * pad - hdrH - ch - sumH - gridH - footH) / 4;
+
+      var y = pad;
+      if (logoImg) ctx.drawImage(logoImg, pad, y, 14 * u, LH);
+      ctx.font = F("normal", 700, 2.1 * u, HEADF); ctx.fillStyle = MUTE; spaced(ctx, EVENT.toUpperCase(), pad, y + LH + 0.8 * u + 2.3 * u, 0.14 * 2.1 * u, "left");
+      if (state.name.trim()) { ctx.font = F("italic", 700, 3 * u, HEADF); ctx.fillStyle = INK; ctx.textAlign = "right"; ctx.fillText("by " + state.name.trim(), W - pad, y + LH + 0.8 * u + 2.3 * u); }
+      ctx.font = F("italic", 900, 7 * u, HEADF); ctx.fillStyle = INK; ctx.textAlign = "left"; ctx.fillText("COACHING COMPASS", pad, y + hdrH - 0.8 * u);
+      y += hdrH + gap;
+      drawCompass(ctx, compassModel(state.core, others, ex), (W - cw) / 2, y, k);
+      y += ch + gap;
+      ctx.font = sumFont; ctx.fillStyle = INK; ctx.textAlign = "left";
+      sumLines.forEach(function (ln, i) { ctx.fillText(ln, pad, y + sumLH * i + 2.9 * u * 0.9); });
+      y += sumH + gap;
+      rowH.forEach(function (rh, r) {
+        [0, 1].forEach(function (cI) {
+          var cell = cells[2 * r + cI]; if (!cell) return;
+          var x = pad + cI * (colW + 4 * u), cy = y;
+          ctx.fillStyle = INK; ctx.fillRect(x, cy, colW, 0.3 * u); cy += 0.3 * u + 1.1 * u;
+          ctx.font = F("italic", 900, 2.2 * u, HEADF); ctx.textAlign = "left";
+          cell.nameLines.forEach(function (ln, i) { ctx.fillText(ln, x, cy + 2.2 * u * 1.05 * i + 2.2 * u * 0.85); });
+          cy += cell.nameH + 0.7 * u;
+          ctx.font = F("normal", 400, 2.1 * u, BODYF); ctx.fillStyle = INK;
+          cell.qLines.forEach(function (ln, i) { ctx.fillText(ln, x, cy + 2.1 * u * 1.22 * i + 2.1 * u * 0.95); });
+        });
+        y += rh + (r < rowH.length - 1 ? 2.2 * u : 0);
+      });
+      y += gap;
+      ctx.fillStyle = INK; ctx.fillRect(pad, y, iw, 0.5 * u); var fy = y + 0.5 * u + 2 * u;
+      var fyy = fy;
+      fb.forEach(function (b) {
+        ctx.font = F("normal", 700, 1.9 * u, HEADF); ctx.fillStyle = MUTE; spaced(ctx, b.k.toUpperCase(), pad, fyy + 1.9 * u * 0.9, 0.14 * 1.9 * u, "left");
+        ctx.font = F("normal", 400, 2.2 * u, BODYF); ctx.fillStyle = INK; ctx.textAlign = "left";
+        b.l.forEach(function (ln, i) { ctx.fillText(ln, pad, fyy + 1.9 * u * 1.2 + 0.4 * u + 2.2 * u * 1.25 * i + 2.2 * u * 0.95); });
+        fyy += 1.9 * u * 1.2 + 0.4 * u + b.l.length * 2.2 * u * 1.25 + 1.4 * u;
+      });
+      var qx = pad + w1 + 4 * u;
+      ctx.font = F("italic", 700, 2.6 * u, HEADF); ctx.fillStyle = INK; ctx.textAlign = "left";
+      ql.forEach(function (ln, i) { ctx.fillText(ln, qx, fy + 2.6 * u * 1.1 * i + 2.6 * u * 0.9); });
+      ctx.font = F("normal", 600, 1.8 * u, HEADF); ctx.fillStyle = MUTE; spaced(ctx, "BERNHARD PETERS", qx, fy + ql.length * 2.6 * u * 1.1 + 1 * u + 1.8 * u * 0.9, 0.12 * 1.8 * u, "left");
+      return cv;
+    });
+  }
+  function canvasBlob(cv, type, q) {
+    return new Promise(function (res, rej) { cv.toBlob(function (b) { b ? res(b) : rej(new Error("blob")); }, type, q); });
+  }
+  function blobBytes(b) {
+    return new Promise(function (res, rej) { var r = new FileReader(); r.onload = function () { res(new Uint8Array(r.result)); }; r.onerror = rej; r.readAsArrayBuffer(b); });
+  }
+  // One-page A4 PDF holding the poster as JPEG
+  function jpegToPdf(jpg, w, h) {
+    var enc = new TextEncoder(), chunks = [], len = 0, offs = [];
+    function add(x) { var b = typeof x === "string" ? enc.encode(x) : x; chunks.push(b); len += b.length; }
+    function pad10(n) { var s = String(n); while (s.length < 10) s = "0" + s; return s; }
+    var content = "q 595.28 0 0 841.89 0 0 cm /Im0 Do Q";
+    add("%PDF-1.4\n");
+    offs[1] = len; add("1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n");
+    offs[2] = len; add("2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n");
+    offs[3] = len; add("3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>\nendobj\n");
+    offs[4] = len; add("4 0 obj\n<< /Type /XObject /Subtype /Image /Width " + w + " /Height " + h + " /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length " + jpg.length + " >>\nstream\n");
+    add(jpg); add("\nendstream\nendobj\n");
+    offs[5] = len; add("5 0 obj\n<< /Length " + content.length + " >>\nstream\n" + content + "\nendstream\nendobj\n");
+    var xref = len;
+    add("xref\n0 6\n0000000000 65535 f \n");
+    for (var i = 1; i <= 5; i++) add(pad10(offs[i]) + " 00000 n \n");
+    add("trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n" + xref + "\n%%EOF\n");
+    var out = new Uint8Array(len), p = 0;
+    chunks.forEach(function (c) { out.set(c, p); p += c.length; });
+    return out;
+  }
+  var dl = null;
+  function plainSave(r) {
+    var type = /\.pdf$/i.test(r.filename) ? "application/pdf" : "image/png";
+    var blob = r.data instanceof Blob ? r.data : new Blob([r.data], { type: type });
+    var url = URL.createObjectURL(blob), a = document.createElement("a");
+    a.href = url; a.download = r.filename; document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 5000);
+    return Promise.resolve({ status: "saved" });
+  }
+  function showDl() { var el = document.getElementById("dl"); if (dl && el) el.hidden = false; }
+  if (window.__HPSI_STANDALONE) dl = { save: plainSave };
+  else try {
+    if (window.claude && window.claude.use) window.claude.use("downloads").then(function (d) { dl = d; showDl(); }, function () {});
+  } catch (e) {}
+  function fileBase() {
+    var n = state.name.trim().replace(/[^A-Za-z0-9ÄÖÜäöüõÕšŠžŽ]+/g, "-").replace(/^-+|-+$/g, "");
+    return "Coaching-Compass" + (n ? "-" + n : "");
+  }
+  function exportPoster(kind) {
+    var st = document.getElementById("status");
+    if (!dl) { st.textContent = "Saving does not work here. Take a screenshot instead."; return; }
+    st.textContent = "Creating your poster …";
+    makePosterCanvas().then(function (cv) {
+      if (kind === "png") return canvasBlob(cv, "image/png").then(function (b) { return dl.save({ filename: fileBase() + ".png", data: b }); });
+      return canvasBlob(cv, "image/jpeg", 0.92).then(blobBytes).then(function (bytes) { return dl.save({ filename: fileBase() + ".pdf", data: jpegToPdf(bytes, cv.width, cv.height) }); });
+    }).then(function () { st.textContent = "Saved."; }, function (err) {
+      st.textContent = err && err.code === "declined" ? "Cancelled." : "Saving did not work. Take a screenshot instead.";
+    });
+  }
+  function ownDef() { return state.coreText.trim(); }
+  function posterSum(c) { return ownDef() ? "For me, " + c.name + " means: " + ownDef() : "You coach mainly through " + c.name + ". " + c.bed; }
+  function posterItems(c, others) {
+    var first = ownDef() ? [{ t: "What this means for your coaching", x: c.bed }] : [];
+    return first.concat([{ t: "Your strength", x: c.st }, { t: "Your pitfall", x: c.fall }]).concat(others.map(function (o) { return { t: BY[o].name, x: BY[o].bed }; }));
+  }
+  function summaryText() {
+    var c = BY[state.core], others = state.picks.filter(function (p) { return p !== state.core; });
+    return "You coach mainly through " + c.name + ". " + c.bed + (others.length ? " This is carried by " + join(others) + "." : "");
+  }
+  function needleText(ex) {
+    var c = BY[state.core].name;
+    if (!ex) return "";
+    if (ex.even) return "You rate all arenas equally. The interesting question is in which arena you could still live " + c + " even more.";
+    return "Your needle points to " + ex.hi.name + ". This is where you live " + c + " most strongly right now (" + score(ex.hi.k) + " of 10). Your biggest room to grow is in " + ex.lo.name + " (" + score(ex.lo.k) + " of 10).";
+  }
+  function posterHTML(c, others, ex) {
+    var items = posterItems(c, others);
+    var cells = items.map(function (it) { return '<div class="pcell"><strong>' + esc(it.t) + "</strong><p>" + esc(it.x) + "</p></div>"; }).join("");
+    var foot = footBlocks(c).map(function (b) { return '<p class="pfoot-k">' + esc(b.k) + '</p><p class="pfoot-t">' + esc(b.t) + "</p>"; }).join("");
+    return '<div class="sheet"><div class="poster">' +
+      '<header class="phd"><img class="plogo" src="' + LOGO_POS + '" alt="HPSI"><div class="prow"><p class="peyebrow">' + esc(EVENT) + "</p>" +
+      (state.name.trim() ? '<p class="pname">by ' + esc(state.name.trim()) + "</p>" : "") + '</div><h2 class="ptitle">Coaching compass</h2></header>' +
+      compassSVG(state.core, others, ex) +
+      '<p class="psum">' + esc(posterSum(c)) + "</p>" +
+      '<div class="pgrid">' + cells + "</div>" +
+      '<footer class="pfoot"><div>' + foot + '</div><blockquote class="pq"><p>“' + QUOTE + '”</p><cite>Bernhard Peters</cite></blockquote></footer>' +
+      "</div></div>";
+  }
+  function viewResult() {
+    var c = BY[state.core], others = state.picks.filter(function (p) { return p !== state.core; }), ex = extremes();
+    function card(v, core) {
+      return '<article class="vcard' + (core ? " core" : "") + '"><span class="tag">' + (core ? "Core value" : "Value") + "</span><h3>" + esc(v.name) + "</h3>" +
+        '<dl class="' + (core ? "core-grid" : "") + '"><div><dt>What this means for your coaching</dt><dd>' + esc(v.bed) + "</dd></div><div><dt>Your strength</dt><dd>" + esc(v.st) +
+        "</dd></div><div><dt>Your pitfall</dt><dd>" + esc(v.fall) + "</dd></div><div><dt>Question for your next session</dt><dd>" + esc(v.frage) + "</dd></div></dl></article>";
+    }
+    var cards = card(c, true) + others.map(function (p) { return card(BY[p], false); }).join("");
+    var vals = '<div class="valrow"><span class="pill core">' + esc(c.name) + "</span>" + others.map(function (o) { return '<span class="pill">' + esc(o) + "</span>"; }).join("") + "</div>";
+    var wide = window.innerWidth >= 760;
+
+    var wc = '<section class="meaning"><h2>What this means for your coaching</h2><div class="cards">' + cards + "</div></section>";
+    var pr = "";
+    if (state.pressure && BY[state.pressure]) {
+      var pv = BY[state.pressure];
+      pr = '<section class="panel"><h3>Under pressure</h3><p><strong>' + esc(pv.name) + "</strong> slips first. " + esc(pv.fall) + "</p>" +
+        (state.a2.trim() ? '<p class="mute">In your words: ' + esc(state.a2.trim()) + "</p>" : "") +
+        '<p class="hint">Question to take along: ' + esc(pv.frage) + "</p></section>";
+    }
+    app.innerHTML =
+      '<div class="step-in">' + progress() + '<div class="stack">' +
+      "<h2>Your coaching compass</h2>" +
+      '<p class="lead">' + esc(summaryText()) + "</p>" +
+      compassSVG(state.core, others, ex) + vals +
+      (ex ? '<p class="needle-text">' + esc(needleText(ex)) + "</p>" : "") +
+      wc + pr +
+      '<div class="nav dlnav" id="dl" hidden><button class="btn" id="dlpdf"><span>Poster as PDF</span></button><button class="btn" id="dlpng"><span>Poster as image</span></button></div>' +
+      '<p class="status" id="status" aria-live="polite"></p>' +
+      '<details class="fold"' + (wide ? " open" : "") + "><summary>View your poster</summary>" + posterHTML(c, others, ex) + "</details>" +
+      '<section class="panel"><h3>Now: share with the coach next to you</h3>' +
+      "<p>Introduce yourself to the coach next to you with your compass. Explain what your core value and your other values mean to you, and where they become visible with your players and your team.</p></section>" +
+      '<div class="nav"><button class="btn ghost" id="back"><span>Back</span></button><button class="btn ghost" id="copy"><span>Copy text</span></button><button class="btn ghost" id="again"><span>Start over</span></button></div>' +
+      "</div></div>";
+    document.getElementById("back").addEventListener("click", function () { go(4); });
+    document.getElementById("again").addEventListener("click", reset);
+    document.getElementById("copy").addEventListener("click", copyText);
+    document.getElementById("dlpdf").addEventListener("click", function () { exportPoster("pdf"); });
+    document.getElementById("dlpng").addEventListener("click", function () { exportPoster("png"); });
+    showDl();
+  }
+  function plainText() {
+    var c = BY[state.core], others = state.picks.filter(function (p) { return p !== state.core; }), ex = extremes();
+    var t = (state.name.trim() ? "Coaching compass by " + state.name.trim() : "My coaching compass") + " (" + EVENT + ")\n\n";
+    t += "Core value: " + c.name + (state.coreText.trim() ? "\nFor me this means: " + state.coreText.trim() : "") + "\n";
+    if (others.length) t += "Other values: " + others.join(", ") + "\n";
+    t += "\n" + summaryText() + "\n";
+    if (ex) t += needleText(ex) + "\n";
+    t += "\nCoaching arenas (0 to 10): " + FIELDS.map(function (f) { var s = score(f.k); return f.short + " " + (isRated(f.k) ? s : s === -1 ? "skipped" : "-"); }).join(", ") + "\n";
+    t += "Question for your next session (" + c.name + "): " + c.frage + "\n";
+    if (state.a1.trim()) t += "\nWhat my players experience: " + state.a1.trim();
+    if (pressureLine(c)) t += "\nUnder pressure: " + pressureLine(c);
+    return t;
+  }
+  function copyText() {
+    var st = document.getElementById("status"), t = plainText();
+    function fallback() {
+      var ta = document.createElement("textarea"); ta.value = t; ta.setAttribute("readonly", ""); ta.style.cssText = "position:fixed;opacity:0;top:0;left:0";
+      document.body.appendChild(ta); ta.select();
+      var ok = false; try { ok = document.execCommand("copy"); } catch (e) {}
+      document.body.removeChild(ta);
+      st.textContent = ok ? "Copied." : "Copying did not work. Take a screenshot instead.";
+    }
+    try { navigator.clipboard.writeText(t).then(function () { st.textContent = "Copied."; }, fallback); } catch (e) { fallback(); }
+  }
+
+  function render() {
+    if (state.step === 1) viewValues();
+    else if (state.step === 2 && state.picks.length >= MIN) viewCore();
+    else if (state.step === 3 && state.core) viewFields();
+    else if (state.step === 4 && state.core && ratedCount() >= 2) viewQuestions();
+    else if (state.step === 5 && state.core && ratedCount() >= 2) viewResult();
+    else { state.step = 0; viewIntro(); }
+  }
+
+  load();
+  render();
+})();
+</script>
+</body>
+</html>
